@@ -1,0 +1,22 @@
+name: import
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          curl -fsSL -o /tmp/r4.zip https://raw.githubusercontent.com/yundo531/-yundo-shop-new/main/yundo-v11-ivy-round4-FULL.zip
+          unzip -oq /tmp/r4.zip
+          test "$(git hash-object index.html)" = 56a15b6db410cd0ca41b88b9e165a1d17956fc71
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git add -A
+          git commit -qm "V11 Ivy Round 4"
+          git push
