@@ -6,376 +6,280 @@
 <title>紜朵 Yundo｜商品管理</title>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;
-  background:#f7f7f5;
-  color:#333;
-}
-header{
-  position:sticky;
-  top:0;
-  z-index:10;
-  background:#fff;
-  border-bottom:1px solid #eee;
-  padding:14px 16px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;background:#f7f7f5;color:#333}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #eee;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
 .logo{font-weight:700}
-button{
-  border:0;
-  border-radius:10px;
-  padding:11px 16px;
-  cursor:pointer;
-  background:#222;
-  color:#fff;
-  font-size:14px;
-}
+main{max-width:900px;margin:auto;padding:18px 14px 60px}
+.card{background:#fff;border:1px solid #eee;border-radius:16px;padding:18px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 16px}
+button{border:0;border-radius:10px;padding:11px 16px;background:#222;color:#fff;font-size:14px}
 button.secondary{background:#eee;color:#333}
 button.danger{background:#d9534f}
-main{
-  max-width:900px;
-  margin:auto;
-  padding:18px 14px 60px;
-}
-.card{
-  background:#fff;
-  border:1px solid #eee;
-  border-radius:16px;
-  padding:18px;
-  margin-bottom:16px;
-}
-h2{font-size:18px;margin:0 0 16px}
-h3{font-size:15px;margin:0 0 12px}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.full{grid-column:1/-1}
 .field{margin-bottom:12px}
-.field.full{grid-column:1/-1}
-label{
-  display:block;
-  font-size:13px;
-  margin-bottom:6px;
-  color:#666;
-}
-input,select,textarea{
-  width:100%;
-  border:1px solid #ddd;
-  border-radius:10px;
-  padding:11px 12px;
-  font-size:15px;
-  background:#fff;
-}
+label{display:block;font-size:13px;margin-bottom:6px;color:#666}
+input,select,textarea{width:100%;border:1px solid #ddd;border-radius:10px;padding:11px 12px;font-size:15px;background:#fff}
 textarea{min-height:100px;resize:vertical}
-.actions{
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-}
-.status{
-  padding:10px 12px;
-  border-radius:10px;
-  background:#f3f3f3;
-  margin-bottom:12px;
-  font-size:13px;
-  white-space:pre-wrap;
-}
-.product{
-  border:1px solid #eee;
-  border-radius:12px;
-  padding:12px;
-  margin-bottom:10px;
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-}
-.product-name{font-weight:600}
-.product-meta{
-  color:#777;
-  font-size:12px;
-  margin-top:4px;
-}
-.product-actions{
-  display:flex;
-  gap:6px;
-  align-items:center;
-}
-.small{font-size:12px;color:#888}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.status{padding:10px 12px;border-radius:10px;background:#f3f3f3;margin-bottom:12px;font-size:13px;white-space:pre-wrap}
 .hidden{display:none!important}
-@media(max-width:650px){
-  .grid{grid-template-columns:1fr}
-  .field.full{grid-column:auto}
-  .product{display:block}
-  .product-actions{margin-top:10px}
-}
+.product{border:1px solid #eee;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px}
+.product-name{font-weight:600}
+.product-meta{color:#777;font-size:12px;margin-top:4px}
+.product-actions{display:flex;gap:6px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.product{display:block}.product-actions{margin-top:10px}}
 </style>
 </head>
 
 <body>
 
 <header>
-  <div class="logo">☁️ 紜朵 Yundo｜商品管理</div>
-  <button id="logoutBtn" class="secondary hidden">登出</button>
+<div class="logo">☁️ 紜朵 Yundo｜商品管理</div>
+<button id="logoutBtn" class="secondary hidden">登出</button>
 </header>
 
 <main>
 
 <div id="loginCard" class="card">
-  <h2>管理員登入</h2>
+<h2>管理員登入</h2>
 
-  <div class="field">
-    <label>管理員 Email</label>
-    <input id="loginEmail" type="email" value="yundo0531@gmail.com">
-  </div>
-
-  <div class="field">
-    <label>密碼</label>
-    <input id="loginPassword" type="password">
-  </div>
-
-  <button id="loginBtn">登入</button>
-
-  <div id="loginStatus" class="status hidden"></div>
+<div class="field">
+<label>Email</label>
+<input id="loginEmail" type="email" value="yundo0531@gmail.com">
 </div>
 
+<div class="field">
+<label>密碼</label>
+<input id="loginPassword" type="password">
+</div>
+
+<button id="loginBtn">登入</button>
+<div id="loginStatus" class="status hidden"></div>
+</div>
 
 <div id="adminArea" class="hidden">
 
-  <div class="card">
-    <h2>新增／編輯商品</h2>
+<div class="card">
+<h2>新增／編輯商品</h2>
 
-    <div id="formStatus" class="status hidden"></div>
+<div id="formStatus" class="status hidden"></div>
 
-    <input id="productId" type="hidden">
+<div class="grid">
 
-    <div class="grid">
+<div class="field full">
+<label>商品名稱</label>
+<input id="pName">
+</div>
 
-      <div class="field full">
-        <label>商品名稱</label>
-        <input id="pName" placeholder="例如：三麗鷗毛絨娃娃">
-      </div>
+<div class="field">
+<label>售價</label>
+<input id="pPrice" type="number" min="0">
+</div>
 
-      <div class="field">
-        <label>售價</label>
-        <input id="pPrice" type="number" min="0" placeholder="例如 380">
-      </div>
+<div class="field">
+<label>原價／成本</label>
+<input id="pOriginal" type="number" min="0">
+</div>
 
-      <div class="field">
-        <label>原價／成本（可留白）</label>
-        <input id="pOriginal" type="number" min="0">
-      </div>
+<div class="field">
+<label>庫存</label>
+<input id="pStock" type="number" min="0" value="0">
+</div>
 
-      <div class="field">
-        <label>庫存</label>
-        <input id="pStock" type="number" min="0" value="0">
-      </div>
+<div class="field">
+<label>分類</label>
+<select id="pCategory">
+<option value="">未指定</option>
+<option value="kids">兒童／親子</option>
+<option value="character">角色／IP</option>
+<option value="life">生活雜貨</option>
+<option value="seek">尋找／其他</option>
+</select>
+</div>
 
-      <div class="field">
-        <label>分類</label>
-        <select id="pCategory">
-          <option value="">未指定</option>
-          <option value="kids">兒童／親子</option>
-          <option value="character">角色／IP</option>
-          <option value="life">生活雜貨</option>
-          <option value="seek">尋找／其他</option>
-        </select>
-      </div>
+<div class="field">
+<label>品牌</label>
+<input id="pBrand">
+</div>
 
-      <div class="field">
-        <label>品牌（可留白）</label>
-        <input id="pBrand">
-      </div>
+<div class="field">
+<label>角色／系列</label>
+<input id="pCharacter">
+</div>
 
-      <div class="field">
-        <label>角色／系列（可留白）</label>
-        <input id="pCharacter">
-      </div>
+<div class="field">
+<label>款式／種類</label>
+<input id="pProductType">
+</div>
 
-      <div class="field">
-        <label>款式／種類（可留白）</label>
-        <input id="pProductType">
-      </div>
+<div class="field">
+<label>國家／地區</label>
+<input id="pCountry">
+</div>
 
-      <div class="field">
-        <label>國家／地區（可留白）</label>
-        <input id="pCountry">
-      </div>
+<div class="field">
+<label>到貨時間</label>
+<input id="pArrival">
+</div>
 
-      <div class="field">
-        <label>到貨時間（可留白）</label>
-        <input id="pArrival" placeholder="例如：2027年1月底">
-      </div>
+<div class="field">
+<label>狀態</label>
+<select id="pStatus">
+<option value="">未指定</option>
+<option value="in_stock">現貨</option>
+<option value="preorder">預購</option>
+<option value="proxy">代購</option>
+<option value="seek">尋找</option>
+<option value="groupbuy">團購</option>
+</select>
+</div>
 
-      <div class="field">
-        <label>商品狀態</label>
-        <select id="pStatus">
-          <option value="">未指定</option>
-          <option value="in_stock">現貨</option>
-          <option value="preorder">預購</option>
-          <option value="proxy">代購</option>
-          <option value="seek">尋找</option>
-          <option value="groupbuy">團購</option>
-        </select>
-      </div>
+<div class="field">
+<label>排序</label>
+<input id="pSort" type="number" value="0">
+</div>
 
-      <div class="field">
-        <label>排序</label>
-        <input id="pSort" type="number" value="0">
-      </div>
+<div class="field">
+<label>購買上限</label>
+<input id="pLimit" type="number" min="1">
+</div>
 
-      <div class="field">
-        <label>購買上限（可留白）</label>
-        <input id="pLimit" type="number" min="1">
-      </div>
+<div class="field full">
+<label>圖片網址（一行一張）</label>
+<textarea id="pImages"></textarea>
+</div>
 
-      <div class="field full">
-        <label>商品圖片｜一行一張圖片網址</label>
-        <textarea id="pImages"></textarea>
-      </div>
+<div class="field full">
+<label>圖片替代文字（一行一個）</label>
+<textarea id="pImageAlts"></textarea>
+</div>
 
-      <div class="field full">
-        <label>圖片替代文字｜可留白</label>
-        <textarea id="pImageAlts"></textarea>
-      </div>
+<div class="field full">
+<label>商品介紹</label>
+<textarea id="pDescription"></textarea>
+</div>
 
-      <div class="field full">
-        <label>商品介紹｜可留白</label>
-        <textarea id="pDescription"></textarea>
-      </div>
+<div class="field full">
+<label>標籤（逗號分隔）</label>
+<input id="pTags">
+</div>
 
-      <div class="field full">
-        <label>標籤｜用逗號分隔，可留白</label>
-        <input id="pTags" placeholder="Sanrio, Hello Kitty">
-      </div>
+<div class="field">
+<label>SEO 標題</label>
+<input id="pSeoTitle">
+</div>
 
-      <div class="field">
-        <label>SEO 標題｜可留白</label>
-        <input id="pSeoTitle">
-      </div>
+<div class="field">
+<label>SEO 描述</label>
+<input id="pSeoDescription">
+</div>
 
-      <div class="field">
-        <label>SEO 描述｜可留白</label>
-        <input id="pSeoDescription">
-      </div>
+<div class="field full">
+<label>OG 圖片</label>
+<input id="pOgImage">
+</div>
 
-      <div class="field full">
-        <label>OG 圖片網址｜可留白</label>
-        <input id="pOgImage">
-      </div>
+<div class="field">
+<label>銷售模式</label>
+<select id="pSaleMode">
+<option value="">未指定</option>
+<option value="stock">現貨</option>
+<option value="preorder">預購</option>
+<option value="overseas">海外</option>
+<option value="groupbuy">團購</option>
+<option value="wholesale">批發</option>
+</select>
+</div>
 
-      <div class="field">
-        <label>銷售模式</label>
-        <select id="pSaleMode">
-          <option value="">未指定</option>
-          <option value="stock">現貨</option>
-          <option value="preorder">預購</option>
-          <option value="overseas">海外</option>
-          <option value="groupbuy">團購</option>
-          <option value="wholesale">批發</option>
-        </select>
-      </div>
+<div class="field">
+<label>生命週期</label>
+<select id="pLifecycle">
+<option value="draft">草稿</option>
+<option value="preview">預覽</option>
+<option value="published">已發布</option>
+<option value="paused">暫停</option>
+<option value="sold_out">售罄</option>
+<option value="discontinued">下架</option>
+<option value="archived">封存</option>
+</select>
+</div>
 
-      <div class="field">
-        <label>商品生命週期</label>
-        <select id="pLifecycle">
-          <option value="draft">草稿</option>
-          <option value="preview">預覽</option>
-          <option value="published">已發布</option>
-          <option value="paused">暫停</option>
-          <option value="sold_out">售罄</option>
-          <option value="discontinued">下架</option>
-          <option value="archived">封存</option>
-        </select>
-      </div>
+<div class="field">
+<label>批發價</label>
+<input id="pWholesalePrice" type="number" min="0">
+</div>
 
-      <div class="field">
-        <label>批發價（可留白）</label>
-        <input id="pWholesalePrice" type="number" min="0">
-      </div>
+<div class="field">
+<label>批發最低數量</label>
+<input id="pWholesaleMin" type="number" min="1" value="10">
+</div>
 
-      <div class="field">
-        <label>批發最低數量</label>
-        <input id="pWholesaleMin" type="number" min="1" value="10">
-      </div>
+<div class="field">
+<label>低庫存提醒</label>
+<input id="pLowStock" type="number" min="0" value="3">
+</div>
 
-      <div class="field">
-        <label>低庫存提醒</label>
-        <input id="pLowStock" type="number" min="0" value="3">
-      </div>
+<div class="field">
+<label>子分類</label>
+<input id="pSubcategory">
+</div>
 
-      <div class="field">
-        <label>子分類（可留白）</label>
-        <input id="pSubcategory">
-      </div>
-
-      <div class="field full">
-        <label>
-          <input id="pPublished" type="checkbox" style="width:auto">
-          發布到前台
-        </label>
-      </div>
-
-    </div>
-
-    <div class="actions">
-      <button id="saveBtn">儲存商品</button>
-      <button id="newBtn" class="secondary">清空／新增</button>
-    </div>
-
-  </div>
-
-
-  <div class="card">
-    <h2>商品列表</h2>
-
-    <div class="actions" style="margin-bottom:12px">
-      <button id="refreshBtn" class="secondary">重新整理</button>
-    </div>
-
-    <div id="productsStatus" class="status hidden"></div>
-    <div id="productsList"></div>
-  </div>
+<div class="field full">
+<label>
+<input id="pPublished" type="checkbox" style="width:auto">
+發布到前台
+</label>
+</div>
 
 </div>
 
+<div class="actions">
+<button id="saveBtn">儲存商品</button>
+<button id="newBtn" class="secondary">清空／新增</button>
+</div>
+
+</div>
+
+<div class="card">
+<h2>商品列表</h2>
+<button id="refreshBtn" class="secondary">重新整理</button>
+<div id="productsStatus" class="status hidden"></div>
+<div id="productsList"></div>
+</div>
+
+</div>
 </main>
 
 <script>
-const SUPABASE_URL =
-  "https://fefaljdgngnofvtohwkj.supabase.co";
+const SUPABASE_URL="https://fefaljdgngnofvtohwkj.supabase.co";
+const SUPABASE_KEY="sb_publishable_sZw9gVUlGRXN5Iz3PD5uBg_qDgubHQ5";
 
-const SUPABASE_KEY =
-  "sb_publishable_sZw9gVUlGRXN5Iz3PD5uBg_qDgubHQ5";
+let accessToken="";
+let editingId="";
 
-let accessToken = "";
-let editingId = "";
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
-
-function show(el, msg){
-  el.textContent = msg || "";
-  el.classList.toggle("hidden", !msg);
+function show(el,msg){
+  el.textContent=msg||"";
+  el.classList.toggle("hidden",!msg);
 }
 
-function apiHeaders(extra={}){
-  return {
-    "apikey": SUPABASE_KEY,
-    "Authorization": "Bearer " + accessToken,
-    "Content-Type": "application/json",
+function headers(extra={}){
+  return{
+    apikey:SUPABASE_KEY,
+    Authorization:"Bearer "+accessToken,
+    "Content-Type":"application/json",
     ...extra
   };
 }
 
 async function login(){
 
-  const email = $("loginEmail").value.trim();
-  const password = $("loginPassword").value;
+  const email=$("loginEmail").value.trim();
+  const password=$("loginPassword").value;
 
-  if(!email || !password){
+  if(!email||!password){
     show($("loginStatus"),"請輸入 Email 與密碼");
     return;
   }
@@ -384,37 +288,30 @@ async function login(){
 
   try{
 
-    const res = await fetch(
-      SUPABASE_URL + "/auth/v1/token?grant_type=password",
+    const res=await fetch(
+      SUPABASE_URL+"/auth/v1/token?grant_type=password",
       {
         method:"POST",
         headers:{
-          "apikey":SUPABASE_KEY,
+          apikey:SUPABASE_KEY,
           "Content-Type":"application/json"
         },
-        body:JSON.stringify({
-          email,
-          password
-        })
+        body:JSON.stringify({email,password})
       }
     );
 
-    const data = await res.json();
+    const data=await res.json();
 
     if(!res.ok){
       throw new Error(
-        data.error_description ||
-        data.msg ||
-        data.message ||
+        data.error_description||
+        data.msg||
+        data.message||
         "登入失敗"
       );
     }
 
-    accessToken = data.access_token || "";
-
-    if(!accessToken){
-      throw new Error("沒有取得登入 Token");
-    }
+    accessToken=data.access_token;
 
     localStorage.setItem(
       "yundo_admin_token",
@@ -427,222 +324,151 @@ async function login(){
 
     await loadProducts();
 
-  }catch(err){
+  }catch(e){
 
-    show(
-      $("loginStatus"),
-      "登入失敗：" + err.message
-    );
+    show($("loginStatus"),"登入失敗："+e.message);
 
   }
 }
 
-
 function logout(){
 
-  accessToken = "";
-  editingId = "";
-
+  accessToken="";
   localStorage.removeItem("yundo_admin_token");
 
-  $("adminArea").classList.add("hidden");
   $("loginCard").classList.remove("hidden");
+  $("adminArea").classList.add("hidden");
   $("logoutBtn").classList.add("hidden");
 
 }
 
-
 function clearForm(){
 
-  editingId = "";
-  $("productId").value = "";
+  editingId="";
 
-  $("pName").value = "";
-  $("pPrice").value = "";
-  $("pOriginal").value = "";
-  $("pStock").value = "0";
-  $("pCategory").value = "";
-  $("pBrand").value = "";
-  $("pCharacter").value = "";
-  $("pProductType").value = "";
-  $("pCountry").value = "";
-  $("pArrival").value = "";
-  $("pStatus").value = "";
-  $("pSort").value = "0";
-  $("pLimit").value = "";
-  $("pImages").value = "";
-  $("pImageAlts").value = "";
-  $("pDescription").value = "";
-  $("pTags").value = "";
-  $("pSeoTitle").value = "";
-  $("pSeoDescription").value = "";
-  $("pOgImage").value = "";
-  $("pSaleMode").value = "";
-  $("pLifecycle").value = "draft";
-  $("pWholesalePrice").value = "";
-  $("pWholesaleMin").value = "10";
-  $("pLowStock").value = "3";
-  $("pSubcategory").value = "";
-  $("pPublished").checked = false;
+  [
+    "pName","pPrice","pOriginal","pBrand",
+    "pCharacter","pProductType","pCountry",
+    "pArrival","pLimit","pImages","pImageAlts",
+    "pDescription","pTags","pSeoTitle",
+    "pSeoDescription","pOgImage","pWholesalePrice",
+    "pSubcategory"
+  ].forEach(id=>$(id).value="");
+
+  $("pStock").value="0";
+  $("pCategory").value="";
+  $("pStatus").value="";
+  $("pSort").value="0";
+  $("pSaleMode").value="";
+  $("pLifecycle").value="draft";
+  $("pWholesaleMin").value="10";
+  $("pLowStock").value="3";
+  $("pPublished").checked=false;
 
   show($("formStatus"),"");
 
-  window.scrollTo({
-    top:0,
-    behavior:"smooth"
-  });
-
 }
 
+function buildPayload(){
 
-function getPayload(){
-
-  const name = $("pName").value.trim();
+  const name=$("pName").value.trim();
 
   if(!name){
     throw new Error("商品名稱不能留白");
   }
 
-  const selectedCat =
-    $("pCategory").value.trim();
+  const priceText=$("pPrice").value.trim();
 
-  const mainCat =
-    ["kids","character","life","seek"].includes(selectedCat)
-      ? selectedCat
-      : "life";
+  const originalText=$("pOriginal").value.trim();
 
-  const priceValue =
-    $("pPrice").value.trim();
+  const stockText=$("pStock").value.trim();
 
-  const originalValue =
-    $("pOriginal").value.trim();
+  const category=$("pCategory").value;
 
-  const stockValue =
-    $("pStock").value.trim();
+  const main_cat=
+    ["kids","character","life","seek"].includes(category)
+      ?category
+      :"life";
 
-  const limitValue =
-    $("pLimit").value.trim();
+  /*
+   * 重要：
+   * 所有資料庫 NOT NULL 欄位都明確給值。
+   * description 絕不送 null。
+   */
 
-  const wholesaleValue =
-    $("pWholesalePrice").value.trim();
+  const body={
 
-  const imageLines =
-    $("pImages").value
+    name:name,
+
+    images:$("pImages").value
       .split(/\n+/)
       .map(x=>x.trim())
-      .filter(Boolean);
-
-  const altLines =
-    $("pImageAlts").value
-      .split(/\n+/)
-      .map(x=>x.trim())
-      .filter(Boolean);
-
-  const tags =
-    $("pTags").value
-      .split(",")
-      .map(x=>x.trim())
-      .filter(Boolean);
-
-  const status =
-    $("pStatus").value.trim();
-
-  const saleMode =
-    $("pSaleMode").value.trim();
-
-  const body = {
-
-    name,
-
-    images:imageLines,
+      .filter(Boolean),
 
     price:
-      priceValue === ""
-        ? null
-        : Number(priceValue),
+      priceText===""
+        ?0
+        :Number(priceText),
 
     price_text:
-      priceValue === ""
-        ? ""
-        : String(priceValue),
+      priceText===""
+        ?""
+        :String(priceText),
 
     stock:
-      stockValue === ""
-        ? 0
-        : Number(stockValue),
+      stockText===""
+        ?0
+        :Number(stockText),
 
-    description:
-      $("pDescription").value.trim() || "",
+    description:"",
 
     category_id:null,
 
-    main_cat:mainCat,
+    main_cat:main_cat,
 
-    brand:
-      $("pBrand").value.trim() || "",
+    brand:"",
+    character:"",
+    country:"",
+    product_type:"",
 
-    character:
-      $("pCharacter").value.trim() || "",
+    tags:[],
 
-    country:
-      $("pCountry").value.trim() || "",
+    arrival_time:"",
 
-    product_type:
-      $("pProductType").value.trim() || "",
+    status:"preorder",
 
-    tags,
-
-    arrival_time:
-      $("pArrival").value.trim() || "",
-
-    status:
-      status || "preorder",
-
-    published:
-      $("pPublished").checked,
+    published:$("pPublished").checked,
 
     slug:null,
 
     original_price:
-      originalValue === ""
-        ? null
-        : Number(originalValue),
+      originalText===""
+        ?null
+        :Number(originalText),
 
     currency:"TWD",
 
-    low_stock_threshold:
-      Number($("pLowStock").value || 3),
+    low_stock_threshold:3,
 
     reserved_stock:0,
 
-    subcategory:
-      $("pSubcategory").value.trim() || "",
+    subcategory:"",
 
     featured:false,
 
-    sort_order:
-      Number($("pSort").value || 0),
+    sort_order:0,
 
-    published_at:
-      $("pPublished").checked
-        ? new Date().toISOString()
-        : null,
+    published_at:null,
 
     discontinued_at:null,
 
-    seo_title:
-      $("pSeoTitle").value.trim() || "",
+    seo_title:"",
+    seo_description:"",
+    og_image:"",
 
-    seo_description:
-      $("pSeoDescription").value.trim() || "",
+    image_alts:[],
 
-    og_image:
-      $("pOgImage").value.trim() || "",
-
-    image_alts:altLines,
-
-    lifecycle:
-      $("pLifecycle").value || "draft",
+    lifecycle:"draft",
 
     variants:[],
 
@@ -650,13 +476,9 @@ function getPayload(){
 
     variant_mode:"single",
 
-    purchase_limit:
-      limitValue === ""
-        ? null
-        : Number(limitValue),
+    purchase_limit:null,
 
-    sale_mode:
-      saleMode || null,
+    sale_mode:null,
 
     is_new:false,
 
@@ -666,13 +488,9 @@ function getPayload(){
 
     item_code:null,
 
-    wholesale_price:
-      wholesaleValue === ""
-        ? null
-        : Number(wholesaleValue),
+    wholesale_price:null,
 
-    wholesale_min_qty:
-      Number($("pWholesaleMin").value || 10),
+    wholesale_min_qty:10,
 
     sold_count:0,
 
@@ -680,226 +498,242 @@ function getPayload(){
 
   };
 
+  /*
+   * 只有使用者真的填寫時才覆蓋預設值。
+   * 任何空白欄位都不會變成 null。
+   */
+
+  const brand=$("pBrand").value.trim();
+  if(brand)body.brand=brand;
+
+  const character=$("pCharacter").value.trim();
+  if(character)body.character=character;
+
+  const productType=$("pProductType").value.trim();
+  if(productType)body.product_type=productType;
+
+  const country=$("pCountry").value.trim();
+  if(country)body.country=country;
+
+  const arrival=$("pArrival").value.trim();
+  if(arrival)body.arrival_time=arrival;
+
+  const description=$("pDescription").value.trim();
+  if(description)body.description=description;
+
+  const tags=$("pTags").value
+    .split(",")
+    .map(x=>x.trim())
+    .filter(Boolean);
+
+  if(tags.length)body.tags=tags;
+
+  const images=$("pImages").value
+    .split(/\n+/)
+    .map(x=>x.trim())
+    .filter(Boolean);
+
+  if(images.length)body.images=images;
+
+  const alts=$("pImageAlts").value
+    .split(/\n+/)
+    .map(x=>x.trim())
+    .filter(Boolean);
+
+  if(alts.length)body.image_alts=alts;
+
+  const seoTitle=$("pSeoTitle").value.trim();
+  if(seoTitle)body.seo_title=seoTitle;
+
+  const seoDescription=$("pSeoDescription").value.trim();
+  if(seoDescription)body.seo_description=seoDescription;
+
+  const ogImage=$("pOgImage").value.trim();
+  if(ogImage)body.og_image=ogImage;
+
+  const subcategory=$("pSubcategory").value.trim();
+  if(subcategory)body.subcategory=subcategory;
+
+  const status=$("pStatus").value;
+  if(status)body.status=status;
+
+  const saleMode=$("pSaleMode").value;
+  if(saleMode)body.sale_mode=saleMode;
+
+  const lifecycle=$("pLifecycle").value;
+  if(lifecycle)body.lifecycle=lifecycle;
+
+  const sort=$("pSort").value.trim();
+  if(sort)body.sort_order=Number(sort);
+
+  const limit=$("pLimit").value.trim();
+  if(limit)body.purchase_limit=Number(limit);
+
+  const low=$("pLowStock").value.trim();
+  if(low)body.low_stock_threshold=Number(low);
+
+  const wholesaleMin=$("pWholesaleMin").value.trim();
+  if(wholesaleMin)body.wholesale_min_qty=Number(wholesaleMin);
+
+  const wholesale=$("pWholesalePrice").value.trim();
+  if(wholesale)body.wholesale_price=Number(wholesale);
+
+  const original=$("pOriginal").value.trim();
+  if(original)body.original_price=Number(original);
+
+  if(body.published){
+    body.published_at=new Date().toISOString();
+  }
+
   return body;
 }
 
-
 async function saveProduct(){
 
-  show($("formStatus"),"");
+  show($("formStatus"),"儲存中…");
 
   try{
 
-    const body = getPayload();
+    const body=buildPayload();
 
-    let url =
-      SUPABASE_URL + "/rest/v1/products";
-
-    let method = "POST";
-
-    const headers = apiHeaders({
-      "Prefer":"return=representation"
-    });
+    let url=SUPABASE_URL+"/rest/v1/products";
+    let method="POST";
 
     if(editingId){
-
-      url +=
-        "?id=eq." +
-        encodeURIComponent(editingId);
-
-      method = "PATCH";
-
+      url+="?id=eq."+encodeURIComponent(editingId);
+      method="PATCH";
     }
 
-    const res = await fetch(url,{
-      method,
-      headers,
+    const res=await fetch(url,{
+      method:method,
+      headers:headers({
+        Prefer:"return=representation"
+      }),
       body:JSON.stringify(body)
     });
 
-    const text = await res.text();
+    const text=await res.text();
 
-    let data = null;
+    let data=null;
 
     try{
-      data = text ? JSON.parse(text) : null;
+      data=text?JSON.parse(text):null;
     }catch(e){}
 
     if(!res.ok){
 
-      let msg =
-        data?.message ||
-        data?.error ||
-        data?.hint ||
-        text ||
-        "儲存失敗";
+      throw new Error(
+        data?.message||
+        data?.error||
+        data?.hint||
+        text||
+        "儲存失敗"
+      );
 
-      throw new Error(msg);
     }
 
     show(
       $("formStatus"),
       editingId
-        ? "商品更新成功"
-        : "商品新增成功"
+        ?"商品更新成功"
+        :"商品新增成功"
     );
 
     clearForm();
 
     await loadProducts();
 
-  }catch(err){
+  }catch(e){
 
     show(
       $("formStatus"),
-      "儲存失敗：" + err.message
+      "儲存失敗："+e.message
     );
 
   }
 }
 
+function editProduct(p){
 
-function fillForm(p){
+  editingId=p.id;
 
-  editingId = p.id || "";
+  $("pName").value=p.name||"";
+  $("pPrice").value=p.price??"";
+  $("pOriginal").value=p.original_price??"";
+  $("pStock").value=p.stock??0;
 
-  $("productId").value = p.id || "";
-
-  $("pName").value = p.name || "";
-  $("pPrice").value =
-    p.price ?? "";
-
-  $("pOriginal").value =
-    p.original_price ?? "";
-
-  $("pStock").value =
-    p.stock ?? 0;
-
-  $("pCategory").value =
+  $("pCategory").value=
     ["kids","character","life","seek"]
       .includes(p.main_cat)
-      ? p.main_cat
-      : "";
+      ?p.main_cat
+      :"";
 
-  $("pBrand").value =
-    p.brand || "";
+  $("pBrand").value=p.brand||"";
+  $("pCharacter").value=p.character||"";
+  $("pProductType").value=p.product_type||"";
+  $("pCountry").value=p.country||"";
+  $("pArrival").value=p.arrival_time||"";
+  $("pStatus").value=p.status||"";
+  $("pSort").value=p.sort_order??0;
+  $("pLimit").value=p.purchase_limit??"";
 
-  $("pCharacter").value =
-    p.character || "";
-
-  $("pProductType").value =
-    p.product_type || "";
-
-  $("pCountry").value =
-    p.country || "";
-
-  $("pArrival").value =
-    p.arrival_time || "";
-
-  $("pStatus").value =
-    p.status || "";
-
-  $("pSort").value =
-    p.sort_order ?? 0;
-
-  $("pLimit").value =
-    p.purchase_limit ?? "";
-
-  $("pImages").value =
+  $("pImages").value=
     Array.isArray(p.images)
-      ? p.images.join("\n")
-      : "";
+      ?p.images.join("\n")
+      :"";
 
-  $("pImageAlts").value =
+  $("pImageAlts").value=
     Array.isArray(p.image_alts)
-      ? p.image_alts.join("\n")
-      : "";
+      ?p.image_alts.join("\n")
+      :"";
 
-  $("pDescription").value =
-    p.description || "";
+  $("pDescription").value=p.description||"";
 
-  $("pTags").value =
+  $("pTags").value=
     Array.isArray(p.tags)
-      ? p.tags.join(", ")
-      : "";
+      ?p.tags.join(", ")
+      :"";
 
-  $("pSeoTitle").value =
-    p.seo_title || "";
+  $("pSeoTitle").value=p.seo_title||"";
+  $("pSeoDescription").value=p.seo_description||"";
+  $("pOgImage").value=p.og_image||"";
+  $("pSaleMode").value=p.sale_mode||"";
+  $("pLifecycle").value=p.lifecycle||"draft";
+  $("pWholesalePrice").value=p.wholesale_price??"";
+  $("pWholesaleMin").value=p.wholesale_min_qty??10;
+  $("pLowStock").value=p.low_stock_threshold??3;
+  $("pSubcategory").value=p.subcategory||"";
+  $("pPublished").checked=!!p.published;
 
-  $("pSeoDescription").value =
-    p.seo_description || "";
-
-  $("pOgImage").value =
-    p.og_image || "";
-
-  $("pSaleMode").value =
-    p.sale_mode || "";
-
-  $("pLifecycle").value =
-    p.lifecycle || "draft";
-
-  $("pWholesalePrice").value =
-    p.wholesale_price ?? "";
-
-  $("pWholesaleMin").value =
-    p.wholesale_min_qty ?? 10;
-
-  $("pLowStock").value =
-    p.low_stock_threshold ?? 3;
-
-  $("pSubcategory").value =
-    p.subcategory || "";
-
-  $("pPublished").checked =
-    !!p.published;
-
-  show(
-    $("formStatus"),
-    "目前正在編輯此商品"
-  );
+  show($("formStatus"),"正在編輯商品");
 
   window.scrollTo({
     top:0,
     behavior:"smooth"
   });
-
 }
-
 
 async function deleteProduct(id){
 
-  if(!confirm("確定要刪除這個商品嗎？")){
+  if(!confirm("確定刪除這個商品？"))return;
+
+  const res=await fetch(
+    SUPABASE_URL+
+    "/rest/v1/products?id=eq."+
+    encodeURIComponent(id),
+    {
+      method:"DELETE",
+      headers:headers()
+    }
+  );
+
+  if(!res.ok){
+    alert("刪除失敗："+await res.text());
     return;
   }
 
-  try{
-
-    const res = await fetch(
-      SUPABASE_URL +
-      "/rest/v1/products?id=eq." +
-      encodeURIComponent(id),
-      {
-        method:"DELETE",
-        headers:apiHeaders()
-      }
-    );
-
-    const text = await res.text();
-
-    if(!res.ok){
-      throw new Error(text || "刪除失敗");
-    }
-
-    await loadProducts();
-
-  }catch(err){
-
-    alert("刪除失敗：" + err.message);
-
-  }
-
+  await loadProducts();
 }
-
 
 async function loadProducts(){
 
@@ -907,189 +741,121 @@ async function loadProducts(){
 
   try{
 
-    const res = await fetch(
-      SUPABASE_URL +
+    const res=await fetch(
+      SUPABASE_URL+
       "/rest/v1/products?select=*&order=created_at.desc",
       {
-        method:"GET",
-        headers:apiHeaders()
+        headers:headers()
       }
     );
 
-    const text = await res.text();
+    const text=await res.text();
 
-    let data = [];
+    let data=[];
 
     try{
-      data = text ? JSON.parse(text) : [];
+      data=text?JSON.parse(text):[];
     }catch(e){
-      throw new Error(text || "商品資料格式錯誤");
+      throw new Error(text);
     }
 
     if(!res.ok){
       throw new Error(
-        data?.message ||
-        data?.error ||
-        text ||
-        "讀取商品失敗"
+        data?.message||
+        data?.error||
+        text||
+        "讀取失敗"
       );
     }
 
-    renderProducts(
-      Array.isArray(data)
-        ? data
-        : []
-    );
+    const list=$("productsList");
+
+    list.innerHTML="";
+
+    data.forEach(p=>{
+
+      const div=document.createElement("div");
+      div.className="product";
+
+      const info=document.createElement("div");
+
+      const name=document.createElement("div");
+      name.className="product-name";
+      name.textContent=p.name||"未命名商品";
+
+      const meta=document.createElement("div");
+      meta.className="product-meta";
+      meta.textContent=
+        "NT$ "+(p.price??0)+
+        "｜庫存 "+(p.stock??0)+
+        "｜"+(p.status||"預購");
+
+      info.appendChild(name);
+      info.appendChild(meta);
+
+      const actions=document.createElement("div");
+      actions.className="product-actions";
+
+      const edit=document.createElement("button");
+      edit.textContent="編輯";
+      edit.onclick=()=>editProduct(p);
+
+      const del=document.createElement("button");
+      del.textContent="刪除";
+      del.className="danger";
+      del.onclick=()=>deleteProduct(p.id);
+
+      actions.appendChild(edit);
+      actions.appendChild(del);
+
+      div.appendChild(info);
+      div.appendChild(actions);
+
+      list.appendChild(div);
+
+    });
 
     show(
       $("productsStatus"),
-      "目前商品數量：" + data.length
+      "目前商品數量："+data.length
     );
 
-  }catch(err){
+  }catch(e){
 
     show(
       $("productsStatus"),
-      "讀取失敗：" + err.message
+      "讀取失敗："+e.message
     );
 
   }
-
 }
 
-
-function renderProducts(list){
-
-  const box = $("productsList");
-
-  box.innerHTML = "";
-
-  if(!list.length){
-
-    box.innerHTML =
-      '<div class="small">目前沒有商品</div>';
-
-    return;
-  }
-
-  list.forEach(p=>{
-
-    const div =
-      document.createElement("div");
-
-    div.className = "product";
-
-    const left =
-      document.createElement("div");
-
-    const title =
-      document.createElement("div");
-
-    title.className = "product-name";
-
-    title.textContent =
-      p.name || "未命名商品";
-
-    const meta =
-      document.createElement("div");
-
-    meta.className = "product-meta";
-
-    const price =
-      p.price == null
-        ? "未設定價格"
-        : "NT$ " + p.price;
-
-    const status =
-      p.status || "未設定";
-
-    meta.textContent =
-      price +
-      "｜庫存 " +
-      (p.stock ?? 0) +
-      "｜" +
-      status;
-
-    left.appendChild(title);
-    left.appendChild(meta);
-
-    const actions =
-      document.createElement("div");
-
-    actions.className =
-      "product-actions";
-
-    const edit =
-      document.createElement("button");
-
-    edit.textContent = "編輯";
-
-    edit.onclick = () =>
-      fillForm(p);
-
-    const del =
-      document.createElement("button");
-
-    del.textContent = "刪除";
-    del.className = "danger";
-
-    del.onclick = () =>
-      deleteProduct(p.id);
-
-    actions.appendChild(edit);
-    actions.appendChild(del);
-
-    div.appendChild(left);
-    div.appendChild(actions);
-
-    box.appendChild(div);
-
-  });
-
-}
-
-
-$("loginBtn").onclick = login;
-
-$("logoutBtn").onclick = logout;
-
-$("saveBtn").onclick = saveProduct;
-
-$("newBtn").onclick = clearForm;
-
-$("refreshBtn").onclick = loadProducts;
+$("loginBtn").onclick=login;
+$("logoutBtn").onclick=logout;
+$("saveBtn").onclick=saveProduct;
+$("newBtn").onclick=clearForm;
+$("refreshBtn").onclick=loadProducts;
 
 $("loginPassword").addEventListener(
   "keydown",
   e=>{
-    if(e.key === "Enter"){
-      login();
-    }
+    if(e.key==="Enter")login();
   }
 );
 
+const savedToken=
+  localStorage.getItem("yundo_admin_token");
 
-(function(){
+if(savedToken){
 
-  const saved =
-    localStorage.getItem(
-      "yundo_admin_token"
-    );
+  accessToken=savedToken;
 
-  if(saved){
+  $("loginCard").classList.add("hidden");
+  $("adminArea").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
 
-    accessToken = saved;
-
-    $("loginCard").classList.add("hidden");
-    $("adminArea").classList.remove("hidden");
-    $("logoutBtn").classList.remove("hidden");
-
-    loadProducts();
-
-  }
-
-})();
-
+  loadProducts();
+}
 </script>
 
 </body>
