@@ -1,519 +1,86 @@
-<!doctype html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>紜朵｜商品管理</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f7f7f5;color:#222;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif}
-.wrap{max-width:900px;margin:auto;padding:20px}
-h1{font-size:24px;margin:0 0 20px}
-.card{background:#fff;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 2px 12px #0000000d}
-label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
-input,select,textarea{width:100%;border:1px solid #ddd;border-radius:10px;padding:12px;font-size:16px;background:#fff}
-textarea{min-height:120px;resize:vertical}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button{border:0;border-radius:12px;padding:13px 18px;font-size:16px;font-weight:700;cursor:pointer}
-.primary{background:#222;color:#fff;width:100%;margin-top:18px}
-.secondary{background:#eee}
-.status{margin-top:14px;padding:12px;border-radius:10px;background:#f2f2f2;white-space:pre-wrap}
-.small{font-size:13px;color:#777}
-.hide{display:none}
-@media(max-width:650px){.grid{grid-template-columns:1fr}}
-</style>
-</head>
+$("saveBtn").addEventListener("click", async () => {
+  try {
+    const body = {
+      name: String($("name").value ?? "").trim(),
+      images: [],
+      price: $("price").value ? Number($("price").value) : 0,
+      price_text: String($("price_text")?.value ?? "").trim(),
+      stock: $("stock").value ? Number($("stock").value) : 0,
+      description: String($("description").value ?? "").trim(),
+      category_id: $("category_id")?.value
+        ? String($("category_id").value).trim()
+        : null,
+      main_cat: $("main_cat")?.value || "life",
+      brand: String($("brand")?.value ?? "").trim(),
+      character: String($("character")?.value ?? "").trim(),
+      country: String($("country")?.value ?? "").trim(),
+      product_type: String($("product_type")?.value ?? "").trim(),
+      tags: [],
+      arrival_time: String($("arrival_time")?.value ?? "").trim(),
+      status: $("status")?.value || "preorder",
+      published: $("published")?.checked ?? true,
+      currency: "TWD",
+      low_stock_threshold: 3,
+      reserved_stock: 0,
+      subcategory: String($("subcategory")?.value ?? "").trim(),
+      featured: false,
+      sort_order: 0,
+      lifecycle: "draft",
+      variants: [],
+      quantity_promotions: [],
+      variant_mode: "single",
+      purchase_limit: null,
+      sale_mode: null,
+      is_new: false,
+      is_featured: false,
+      deadline: null,
+      item_code: null,
+      wholesale_price: null,
+      wholesale_min_qty: 10,
+      sold_count: 0,
+      category: null,
+      slug: null,
+      original_price: null,
+      published_at: null,
+      discontinued_at: null,
+      seo_title: "",
+      seo_description: "",
+      og_image: "",
+      image_alts: []
+    };
 
-<body>
-<div class="wrap">
-
-<h1>☁️ 紜朵｜商品管理</h1>
-
-<div class="card" id="loginCard">
-  <label>管理員 Email</label>
-  <input id="email" type="email" value="yundo0531@gmail.com">
-
-  <label>密碼</label>
-  <input id="password" type="password" autocomplete="current-password">
-
-  <button class="primary" id="loginBtn">登入</button>
-  <div id="loginStatus" class="status"></div>
-</div>
-
-<div class="card hide" id="productCard">
-
-  <label>商品名稱 *</label>
-  <input id="name" placeholder="例如：三麗鷗毛絨玩偶">
-
-  <div class="grid">
-
-    <div>
-      <label>售價</label>
-      <input id="price" type="number" min="0" placeholder="100">
-    </div>
-
-    <div>
-      <label>庫存</label>
-      <input id="stock" type="number" min="0" placeholder="0">
-    </div>
-
-    <div>
-      <label>主分類</label>
-      <select id="main_cat">
-        <option value="life">生活</option>
-        <option value="character">角色</option>
-        <option value="kids">兒童</option>
-        <option value="seek">尋找</option>
-      </select>
-    </div>
-
-    <div>
-      <label>到貨狀態</label>
-      <select id="status">
-        <option value="preorder">預購</option>
-        <option value="in_stock">現貨</option>
-        <option value="proxy">代購</option>
-        <option value="seek">尋找</option>
-        <option value="groupbuy">團購</option>
-      </select>
-    </div>
-
-  </div>
-
-  <label>品牌（可不填）</label>
-  <input id="brand">
-
-  <label>角色／系列（可不填）</label>
-  <input id="character">
-
-  <label>國家（可不填）</label>
-  <input id="country">
-
-  <label>商品類型（可不填）</label>
-  <input id="product_type">
-
-  <label>到貨時間（可不填）</label>
-  <input id="arrival_time" placeholder="例如：2027/01月底">
-
-  <label>款式／種類（可不填）</label>
-  <input id="variants_text" placeholder="例如：Hello Kitty、美樂蒂、大耳狗">
-
-  <label>商品圖片網址（可不填，一行一個）</label>
-  <textarea id="images" placeholder="https://..."></textarea>
-
-  <label>商品描述（可不填）</label>
-  <textarea id="description"></textarea>
-
-  <div class="grid">
-
-    <div>
-      <label>原價（可不填）</label>
-      <input id="original_price" type="number" min="0">
-    </div>
-
-    <div>
-      <label>批發價（可不填）</label>
-      <input id="wholesale_price" type="number" min="0">
-    </div>
-
-    <div>
-      <label>批發最低數量</label>
-      <input id="wholesale_min_qty" type="number" min="0" value="10">
-    </div>
-
-    <div>
-      <label>低庫存提醒</label>
-      <input id="low_stock_threshold" type="number" min="0" value="3">
-    </div>
-
-    <div>
-      <label>排序</label>
-      <input id="sort_order" type="number" value="0">
-    </div>
-
-    <div>
-      <label>購買上限（可不填）</label>
-      <input id="purchase_limit" type="number" min="0">
-    </div>
-
-  </div>
-
-  <label>銷售模式</label>
-  <select id="sale_mode">
-    <option value="">未指定</option>
-    <option value="stock">現貨</option>
-    <option value="preorder">預購</option>
-    <option value="overseas">海外</option>
-    <option value="groupbuy">團購</option>
-    <option value="wholesale">批發</option>
-  </select>
-
-  <label>生命週期</label>
-  <select id="lifecycle">
-    <option value="draft">草稿</option>
-    <option value="preview">預覽</option>
-    <option value="published">已發布</option>
-    <option value="paused">暫停</option>
-    <option value="sold_out">售罄</option>
-    <option value="discontinued">停產</option>
-    <option value="archived">封存</option>
-  </select>
-
-  <label>商品代碼（可不填）</label>
-  <input id="item_code">
-
-  <label>Slug（可不填）</label>
-  <input id="slug">
-
-  <label>SEO 標題（可不填）</label>
-  <input id="seo_title">
-
-  <label>SEO 描述（可不填）</label>
-  <textarea id="seo_description"></textarea>
-
-  <label>OG 圖片（可不填）</label>
-  <input id="og_image">
-
-  <label>
-    <input id="published" type="checkbox" style="width:auto">
-    發布商品
-  </label>
-
-  <label>
-    <input id="featured" type="checkbox" style="width:auto">
-    精選商品
-  </label>
-
-  <label>
-    <input id="is_new" type="checkbox" style="width:auto">
-    新品
-  </label>
-
-  <button class="primary" id="saveBtn">儲存商品</button>
-
-  <div id="saveStatus" class="status"></div>
-
-</div>
-
-</div>
-
-<script>
-const SUPABASE_URL="https://fefaljdgngnofvtohwkj.supabase.co";
-const SUPABASE_KEY="sb_publishable_sZw9gVUlGRXN5Iz3PD5uBg_qDgubHQ5";
-
-let accessToken="";
-
-const $=id=>document.getElementById(id);
-
-function msg(id,text){
-  $(id).textContent=text||"";
-}
-
-async function supabase(path,options={}){
-  const headers={
-    "apikey":SUPABASE_KEY,
-    "Content-Type":"application/json",
-    ...(accessToken?{"Authorization":"Bearer "+accessToken}:{}),
-    ...(options.headers||{})
-  };
-
-  const response=await fetch(SUPABASE_URL+path,{
-    ...options,
-    headers
-  });
-
-  const raw=await response.text();
-
-  let data=null;
-  try{
-    data=raw?JSON.parse(raw):null;
-  }catch{
-    data=raw;
-  }
-
-  if(!response.ok){
-    const errorText=
-      data?.message ||
-      data?.error_description ||
-      data?.hint ||
-      data?.details ||
-      data?.error ||
-      raw ||
-      ("HTTP "+response.status);
-
-    throw new Error(errorText);
-  }
-
-  return data;
-}
-
-$("loginBtn").addEventListener("click",async()=>{
-  msg("loginStatus","登入中…");
-
-  try{
-    const email=$("email").value.trim();
-    const password=$("password").value;
-
-    if(!email||!password){
-      throw new Error("請輸入 Email 與密碼");
+    if (!body.name) {
+      throw new Error("商品名稱不能空白");
     }
 
-    const result=await supabase(
-      "/auth/v1/token?grant_type=password",
+    const result = await supabase(
+      "/rpc/create_product",
       {
-        method:"POST",
-        body:JSON.stringify({
-          email,
-          password
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Prefer": "return=representation"
+        },
+        body: JSON.stringify({
+          p_product: body
         })
       }
     );
 
-    accessToken=result.access_token;
-
-    $("loginCard").classList.add("hide");
-    $("productCard").classList.remove("hide");
-
-    msg("loginStatus","");
-  }catch(error){
-    msg("loginStatus","登入失敗："+error.message);
-  }
-});
-
-function numOrNull(id){
-  const value=$(id).value.trim();
-  if(value==="") return null;
-  const n=Number(value);
-  return Number.isFinite(n)?n:null;
-}
-
-function intOrZero(id){
-  const value=$(id).value.trim();
-  if(value==="") return 0;
-  const n=parseInt(value,10);
-  return Number.isFinite(n)?n:0;
-}
-
-function nullableText(id){
-  const value=$(id).value.trim();
-  return value===""?null:value;
-}
-
-$("saveBtn").addEventListener("click",async()=>{
-  msg("saveStatus","儲存中…");
-
-  try{
-
-    const name=$("name").value.trim();
-
-    if(!name){
-      throw new Error("請輸入商品名稱");
+    if (!result.ok) {
+      let msg = "儲存失敗";
+      try {
+        const e = await result.json();
+        msg = e.message || e.error_description || e.hint || msg;
+      } catch {}
+      throw new Error(msg);
     }
 
-    /*
-      重要：
-      description 永遠直接建立。
-      不使用 if(description)。
-      不使用 undefined。
-      不使用 null。
-    */
+    alert("商品新增成功");
+    location.reload();
 
-    const description=
-      String($("description").value ?? "").trim();
-
-    const images=
-      $("images").value
-      .split("\n")
-      .map(x=>x.trim())
-      .filter(Boolean);
-
-    const variantText=
-      $("variants_text").value.trim();
-
-    const variants=
-      variantText
-      ? variantText
-          .split(/[,\n，、]/)
-          .map(x=>x.trim())
-          .filter(Boolean)
-          .map(name=>({
-            name,
-            price:null,
-            stock:0
-          }))
-      : [];
-
-    const body={
-
-      name:name,
-
-      images:images,
-
-      price:intOrZero("price"),
-
-      price_text:String(
-        $("price").value.trim()
-        ? $("price").value.trim()
-        : ""
-      ),
-
-      stock:intOrZero("stock"),
-
-      /*
-        絕對不能是 null
-      */
-      description:description,
-
-      category_id:null,
-
-      main_cat:$("main_cat").value || "life",
-
-      brand:String($("brand").value ?? "").trim(),
-
-      character:String($("character").value ?? "").trim(),
-
-      country:String($("country").value ?? "").trim(),
-
-      product_type:String($("product_type").value ?? "").trim(),
-
-      tags:[],
-
-      arrival_time:String($("arrival_time").value ?? "").trim(),
-
-      status:$("status").value || "preorder",
-
-      published:$("published").checked,
-
-      slug:nullableText("slug"),
-
-      original_price:numOrNull("original_price"),
-
-      currency:"TWD",
-
-      low_stock_threshold:intOrZero("low_stock_threshold"),
-
-      reserved_stock:0,
-
-      subcategory:"",
-
-      featured:$("featured").checked,
-
-      sort_order:intOrZero("sort_order"),
-
-      published_at:null,
-
-      discontinued_at:null,
-
-      seo_title:String($("seo_title").value ?? "").trim(),
-
-      seo_description:String($("seo_description").value ?? "").trim(),
-
-      og_image:String($("og_image").value ?? "").trim(),
-
-      image_alts:[],
-
-      lifecycle:$("lifecycle").value || "draft",
-
-      variants:variants,
-
-      quantity_promotions:[],
-
-      variant_mode:variants.length?"multiple":"single",
-
-      purchase_limit:numOrNull("purchase_limit"),
-
-      sale_mode:
-        $("sale_mode").value===""
-        ? null
-        : $("sale_mode").value,
-
-      is_new:$("is_new").checked,
-
-      is_featured:$("featured").checked,
-
-      deadline:null,
-
-      item_code:nullableText("item_code"),
-
-      wholesale_price:numOrNull("wholesale_price"),
-
-      wholesale_min_qty:intOrZero("wholesale_min_qty"),
-
-      sold_count:0,
-
-      category:null
-    };
-
-    /*
-      最後一次強制保護。
-      無論前面發生什麼，
-      INSERT payload 裡 description 都只能是字串。
-    */
-
-    body.description=
-      typeof body.description==="string"
-      ? body.description
-      : "";
-
-    if(body.description===null){
-      body.description="";
-    }
-
-    console.log("YUNDO INSERT PAYLOAD",body);
-    console.log(
-      "YUNDO DESCRIPTION:",
-      JSON.stringify(body.description),
-      typeof body.description
-    );
-
-    const result=await supabase(
-      "/rest/v1/products",
-      {
-        method:"POST",
-        headers:{
-          "Prefer":"return=representation"
-        },
-        body:JSON.stringify(body)
-      }
-    );
-
-    msg(
-      "saveStatus",
-      "儲存成功！\n\n商品："+name+
-      "\ndescription："+JSON.stringify(body.description)
-    );
-
-    $("name").value="";
-    $("price").value="";
-    $("stock").value="";
-    $("brand").value="";
-    $("character").value="";
-    $("country").value="";
-    $("product_type").value="";
-    $("arrival_time").value="";
-    $("variants_text").value="";
-    $("images").value="";
-    $("description").value="";
-    $("original_price").value="";
-    $("wholesale_price").value="";
-    $("purchase_limit").value="";
-    $("slug").value="";
-    $("item_code").value="";
-    $("seo_title").value="";
-    $("seo_description").value="";
-    $("og_image").value="";
-
-  }catch(error){
-
-    console.error(error);
-
-    msg(
-      "saveStatus",
-      "儲存失敗："+error.message
-    );
+  } catch (err) {
+    console.error(err);
+    alert("儲存失敗：" + (err.message || err));
   }
 });
-</script>
-
-</body>
-</html>
