@@ -116,36 +116,35 @@ function helperMsg(){let t=0,L=cart.map((x,i)=>{let p=products.find(p=>String(p.
 function helperUrl(msg){let u=(LINE_HELPER_URL||'').trim();if(!u)return '';if(/^https:\/\/line\.me\/R\/oaMessage\//.test(u))return u.replace(/[?].*$/,'').replace(/\/?$/,'/')+'?'+encodeURIComponent(msg);return u}
 function copyText(t){try{navigator.clipboard.writeText(t).catch(()=>{})}catch(_){let a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}}
 function goHelper(){let m=helperMsg(),u=helperUrl(m),n=document.getElementById('helperNote');if(!cart.length)return;if(!u){n.style.color='#a13e32';n.textContent='LINE 小幫手連結尚未設定，請先私訊紜朵。';return}copyText(m);window.open(u,'_blank','noopener');n.style.color='';n.textContent='訂單內容已複製。若 LINE 沒有自動帶入，貼給小幫手即可。'}
+try{localStorage.removeItem('yundo_form')}catch(_){}
 const STATUS_TXT={pending:'待紜朵確認',confirmed:'已確認',processing:'處理中',shipped:'已出貨',completed:'已完成',cancelled:'已取消',rejected:'無法成立'};
 let lastOrder=null,submitting=false;
-function loadForm(){try{return JSON.parse(localStorage.getItem('yundo_form')||'{}')}catch(_){return {}}}
-function checkout(){if(!cart.length){location.hash='#/';return}let f=loadForm();
+function checkout(){if(!cart.length){location.hash='#/';return}
 document.getElementById('app').innerHTML=`<div class="wrap page" style="max-width:760px"><a class="back" href="#/">← 繼續逛</a><h1>結帳</h1><div class="notice" style="margin-bottom:14px">${cartSummary()}</div>
-<form id="coForm" onsubmit="return submitOrder(event)" novalidate><div class="formgrid"><div><label>姓名 *</label><input class="field" id="coName" autocomplete="name" value="${esc(f.name||'')}"></div><div><label>手機 *</label><input class="field" id="coPhone" inputmode="numeric" autocomplete="tel" placeholder="09xxxxxxxx" value="${esc(f.phone||'')}"></div></div>
-<label>IG／社群名稱 *（查詢訂單時使用）</label><input class="field" id="coIg" autocapitalize="none" value="${esc(f.ig||'')}">
-<label>取貨方式 *</label><select class="field" id="coStore"><option ${f.store==='7-11 店到店'?'selected':''}>7-11 店到店</option><option ${f.store==='全家 店到店'?'selected':''}>全家 店到店</option></select>
-<div class="formgrid"><div><label>門市名稱 *</label><input class="field" id="coStoreName" placeholder="例：台北信義門市" value="${esc(f.storeName||'')}"></div><div><label>門市地址／店號 *</label><input class="field" id="coStoreAddr" value="${esc(f.storeAddr||'')}"></div></div>
-<label>備註</label><textarea class="field" id="coNote" rows="3">${esc(f.note||'')}</textarea>
-<div class="notice">送出後訂單狀態為「待紜朵確認」，由紜朵確認庫存與付款方式後通知你，確認前不算正式成立。</div>
-<div id="coErr" style="color:#a13e32;font-size:13px;margin:8px 0;white-space:pre-wrap"></div><button class="primary" id="coBtn" type="submit">送出訂單</button></form>
+<form id="coForm" onsubmit="return submitOrder(event)"><label>備註（選填）</label><textarea class="field" id="coNote" rows="3"></textarea>
+<div class="notice">本店一律先匯款，無貨到付款。建立訂單後，請複製訂單內容傳給 LINE 小幫手。</div>
+<div id="coErr" style="color:#a13e32;font-size:13px;margin:8px 0;white-space:pre-wrap"></div><button class="primary" id="coBtn" type="submit">建立訂單</button></form>
 <div style="margin-top:14px;text-align:center"><button class="btn light" type="button" onclick="goHelper()">改由 LINE 小幫手協助下單</button><div id="helperNote" class="notice" style="background:transparent;border:0;padding:6px 0 0"></div></div></div>`}
-async function submitOrder(e){e.preventDefault();if(submitting)return false;let g=id=>document.getElementById(id).value.trim(),err=document.getElementById('coErr'),btn=document.getElementById('coBtn');err.textContent='';
-let f={name:g('coName'),phone:g('coPhone').replace(/[\s-]/g,''),ig:g('coIg'),store:g('coStore'),storeName:g('coStoreName'),storeAddr:g('coStoreAddr'),note:g('coNote')};
-if(!f.name||!f.ig){err.textContent='請填寫姓名與 IG／社群名稱';return false}
-if(!/^09\d{8}$/.test(f.phone)){err.textContent='手機格式不正確（例：0912345678）';return false}
-if(f.storeName.length<2||f.storeAddr.length<6){err.textContent='請填寫完整門市名稱與地址';return false}
-submitting=true;btn.disabled=true;btn.textContent='送出中…';
+async function submitOrder(e){e.preventDefault();if(submitting)return false;let note=document.getElementById('coNote').value.trim(),err=document.getElementById('coErr'),btn=document.getElementById('coBtn');err.textContent='';
+submitting=true;btn.disabled=true;btn.textContent='建立中…';
 try{let items=cart.map(x=>({product_id:x.id,quantity:x.qty}));
-let r=await api('rpc/create_order',{method:'POST',body:JSON.stringify({p_name:f.name,p_phone:f.phone,p_instagram:f.ig,p_store:f.store,p_store_name:f.storeName,p_store_address:f.storeAddr,p_note:f.note,p_items:items})});
-localStorage.setItem('yundo_form',JSON.stringify(f));lastOrder=r;cart=[];save();location.hash='#/done';load()}
-catch(ex){let m=rpcMsg(String(ex.message||ex));localStorage.setItem('yundo_form',JSON.stringify(f));if(/庫存|下架|不存在|限購/.test(m)){await load();let e2=document.getElementById('coErr');if(e2)e2.textContent=m}else{err.textContent=m;btn.disabled=false;btn.textContent='送出訂單'}}
+let r=await api('rpc/create_order',{method:'POST',body:JSON.stringify({p_name:null,p_phone:null,p_instagram:null,p_store:null,p_store_name:null,p_store_address:null,p_note:note,p_items:items})});
+lastOrder={...r,note};cart=[];save();location.hash='#/done';load()}
+catch(ex){let m=rpcMsg(String(ex.message||ex));if(/庫存|下架|不存在|限購/.test(m)){await load();let e2=document.getElementById('coErr');if(e2)e2.textContent=m}else{err.textContent=m;btn.disabled=false;btn.textContent='建立訂單'}}
 finally{submitting=false}return false}
-function done(){if(!lastOrder){location.hash='#/';return}let o=lastOrder;document.getElementById('app').innerHTML=`<div class="wrap page" style="max-width:640px"><div class="eyebrow">ORDER RECEIVED</div><h1>訂單已送出 ♡</h1><div class="notice"><div class="infoRow"><span>訂單編號</span><b id="orderNo">${esc(o.order_no)}</b></div><div class="infoRow"><span>狀態</span><span>${esc(STATUS_TXT[o.status]||o.status)}</span></div>${(o.items||[]).map(i=>`<div class="infoRow"><span>${esc(i.name)} × ${i.qty}</span><span>${money(i.price*i.qty)}</span></div>`).join('')}<div class="infoRow"><span>合計</span><b>${money(o.total)}</b></div><div class="infoRow"><span>取貨門市</span><span>${esc(o.store||'')} ${esc(o.store_name||'')}</span></div></div><p class="detailDesc">請記下訂單編號。紜朵確認後會與你聯繫；之後想確認訂單進度，請找 LINE 小幫手。</p><button class="btn" id="doneHelper" onclick="openHelper()">LINE 小幫手・查詢訂單</button> <a class="btn light" href="#/">繼續逛逛</a></div>`}
+function orderText(o){return ['您好，我已在紜朵網站建立訂單：','訂單編號：'+o.order_no,...(o.items||[]).map((i,n)=>(n+1)+'. '+i.name+' × '+i.qty+'（單價 '+money(i.price)+'，小計 '+money(i.price*i.qty)+'）'),'訂單金額：'+money(o.total),'付款方式：先匯款',...(o.note?['備註：'+o.note]:[])].join('\n')}
+function copyOrder(){let a=document.getElementById('orderText'),n=document.getElementById('copyNote'),no=()=>{a.focus();a.select();n.textContent='無法自動複製，請長按上方文字手動複製。'};
+try{navigator.clipboard.writeText(a.value).then(()=>{n.textContent='已複製，請開啟 LINE 小幫手貼上並傳送。'},no)}catch(_){no()}}
+function done(){if(!lastOrder){location.hash='#/';return}
+document.getElementById('app').innerHTML=`<div class="wrap page" style="max-width:640px"><div class="eyebrow">ORDER RECEIVED</div><h1>訂單已建立 ♡</h1><p class="detailDesc">請先「複製訂單」，再開啟 LINE 小幫手，在訊息欄貼上並傳送。本店一律先匯款。</p>
+<textarea class="field" id="orderText" rows="10" readonly>${esc(orderText(lastOrder))}</textarea>
+<button class="primary" type="button" onclick="copyOrder()">複製訂單</button><div id="copyNote" class="detailDesc" style="margin:8px 0"></div>
+<button class="primary" type="button" id="doneHelper" onclick="openHelper()">開啟 LINE 小幫手</button><p><a class="btn light" href="#/">繼續逛逛</a></p></div>`}
 function orders(){document.getElementById('app').innerHTML='<div class="wrap page helperPage" style="max-width:560px"><h1>查詢訂單</h1><div class="notice">訂單進度由 LINE 小幫手協助確認，請點下方按鈕前往。</div><button class="primary" onclick="openHelper()">前往 LINE 小幫手</button><div style="margin-top:14px"><a class="back" href="#/">← 回到商品</a></div></div>'}
 async function diag(){let o=document.getElementById('app');o.innerHTML='<div class="wrap page"><h1>連線診斷</h1><pre id="dg" style="white-space:pre-wrap;font-size:12px;line-height:1.6">檢查中…</pre></div>';let out=[];let P=t=>{out.push(t);document.getElementById('dg').textContent=out.join('\n')};
 P('Supabase：'+SUPA.replace('https://','')+'\nKey 類型：'+(/^eyJ/.test(KEY)?'JWT(anon)':KEY.slice(0,14)+'…（非 JWT）')+'\n頁面網址：'+location.origin);
 for(let [label,auth] of [['只送 apikey',false],['apikey＋Bearer',true]]){for(let q of ['products?select=id&limit=1','products?select=id,name,published&limit=3','categories?select=name,active,sort_order']){try{let h={apikey:KEY};if(auth)h.Authorization='Bearer '+KEY;let r=await fetch(SUPA+'/rest/v1/'+q,{headers:h}),t=await r.text(),j=null;try{j=JSON.parse(t)}catch(_){}P('['+label+'] '+q+' → HTTP '+r.status+(r.ok&&Array.isArray(j)?'，'+j.length+' 筆'+(j[0]&&q.startsWith('products?select=*')?'；欄位：'+Object.keys(j[0]).join(','):'')+(j[0]&&q.startsWith('categories')?'；'+j.map(c=>c.name).join('、'):''):'：'+t.slice(0,200)))}catch(e){P('['+label+'] '+q+' → 連線失敗：'+e.message)}}}
 P('\n判讀：HTTP 200 且 0 筆 = 權限(RLS)擋住或沒有已上架商品；401/403 = key 或權限問題；404 = 資料表不存在（尚未執行 yundo-v11.sql）；連線失敗 = 網路／CORS／網址錯誤。')}
-function info(){document.getElementById('app').innerHTML='<div class="wrap page"><div class="eyebrow">YUNDO GUIDE</div><h1>購物須知</h1><div class="infoCards"><div class="infoCard"><h3>現貨／預購</h3><p>現貨約 1–2 週；預購約 4–8 週，實際以商品頁標示與到貨通知為準。</p></div><div class="infoCard"><h3>批發零售</h3><p>紜朵同時提供零售與批發貨源。大量採購、團購或代理需求請直接私訊詢問。</p></div><div class="infoCard"><h3>下單方式</h3><p>選好商品後前往結帳填寫收件資料並送出訂單，紜朵確認後會通知你付款與出貨；訂單進度與任何問題，都可以找 LINE 小幫手協助。</p></div></div><div class="notice" style="margin-top:30px">商品圖片、款式、價格與供應狀態以各商品頁為準；海外連線商品可能因供應狀況調整。</div></div>'}
+function info(){document.getElementById('app').innerHTML='<div class="wrap page"><div class="eyebrow">YUNDO GUIDE</div><h1>購物須知</h1><div class="infoCards"><div class="infoCard"><h3>現貨／預購</h3><p>現貨約 1–2 週；預購約 4–8 週，實際以商品頁標示與到貨通知為準。</p></div><div class="infoCard"><h3>批發零售</h3><p>紜朵同時提供零售與批發貨源。大量採購、團購或代理需求請直接私訊詢問。</p></div><div class="infoCard"><h3>下單方式</h3><p>選好商品後前往結帳建立訂單，複製訂單內容傳給 LINE 小幫手；本店一律先匯款；訂單進度與任何問題，都可以找 LINE 小幫手協助。</p></div></div><div class="notice" style="margin-top:30px">商品圖片、款式、價格與供應狀態以各商品頁為準；海外連線商品可能因供應狀況調整。</div></div>'}
 addEventListener('hashchange',render);save();load();
 </script></body></html>
